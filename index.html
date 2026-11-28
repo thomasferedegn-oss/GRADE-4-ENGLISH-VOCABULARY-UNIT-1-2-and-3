@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Voice Academy — Grade 4 English & Amharic Games</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for cheerful game sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka (playful English) & Noto Sans Ethiopic (crisp Amharic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Base typography combining playful English and legible Amharic */
+        body {
+            font-family: 'Fredoka', 'Noto Sans Ethiopic', sans-serif;
+            background: linear-gradient(135deg, #FFFDF5 0%, #FEF3C7 50%, #E0F2FE 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .amharic {
+            font-family: 'Noto Sans Ethiopic', 'Fredoka', sans-serif;
+        }
+
+        /* Playful 3D bubbly game buttons */
+        .game-btn {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
+        }
+        .game-btn:hover {
+            filter: brightness(1.04);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.16);
+        }
+        .game-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+        }
+
+        /* Golden Voice shimmer effect */
+        .golden-btn {
+            background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 50%, #D97706 100%);
+            box-shadow: 0 5px 0 #B45309, 0 8px 20px rgba(245, 158, 11, 0.35);
+            transition: all 0.15s ease;
+        }
+        .golden-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #B45309, 0 12px 24px rgba(245, 158, 11, 0.45);
+        }
+        .golden-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #B45309;
+        }
+
+        /* Speaking wave animation */
+        @keyframes soundPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
+        }
+        .speaking-pulse {
+            animation: soundPulse 1.1s infinite ease-in-out;
+        }
+
+        /* Card flip for Memory Game */
+        .perspective {
+            perspective: 1000px;
+        }
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .flipped .flip-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.25rem;
+        }
+        .flip-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Gentle bounce & pop animations */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.35s ease-out forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .shake-anim {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* Confetti particles */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9999;
+            pointer-events: none;
+            border-radius: 3px;
+            animation: confettiFall 1.3s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(220px) rotate(540deg) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+    <!-- Top Navigation & Score Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-4 border-amber-300 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md border-2 border-amber-200">
+                    👑
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-indigo-900 leading-tight">
+                        Golden Voice Academy
+                    </h1>
+                    <p class="text-xs sm:text-sm text-amber-700 font-medium amharic">
+                        Grade 4 English & አማርኛ • British Golden Speaker
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controls: Voice Style, Sound FX, Stars -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- British Golden Voice Selector -->
+                <div class="hidden sm:flex items-center bg-amber-50 border-2 border-amber-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-amber-900 gap-1.5" title="Choose your British Golden Voice">
+                    <span>🇬🇧🎙️</span>
+                    <select id="voiceSelect" class="bg-transparent outline-none cursor-pointer font-semibold text-amber-900">
+                        <option value="Sulafat">Golden Warm (Sulafat)</option>
+                        <option value="Algieba">Golden Smooth (Algieba)</option>
+                        <option value="Gacrux">Golden Classic (Gacrux)</option>
+                    </select>
+                </div>
+
+                <!-- Sound FX Toggle -->
+                <button id="sfxToggle" onclick="toggleSFX()" class="game-btn bg-sky-100 text-sky-800 border-2 border-sky-300 rounded-xl px-3 py-2 text-sm font-bold flex items-center gap-1" title="Toggle Game Sound Effects">
+                    <span id="sfxIcon">🔊</span>
+                    <span class="hidden md:inline">FX</span>
+                </button>
+
+                <!-- Star Counter -->
+                <div class="bg-gradient-to-r from-amber-100 to-yellow-100 border-2 border-amber-400 rounded-xl px-3.5 py-1.5 flex items-center gap-1.5 shadow-inner">
+                    <span class="text-xl">⭐</span>
+                    <span id="starCount" class="text-lg font-bold text-amber-800">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 mt-6">
+
+        <!-- Unit Filter Pills -->
+        <section class="mb-6">
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3" id="unitPills">
+                <button onclick="selectUnit('all')" data-unit="all" class="unit-pill game-btn px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base border-2 transition-all">
+                    🌈 All Units (74)
+                </button>
+                <button onclick="selectUnit(1)" data-unit="1" class="unit-pill game-btn px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base border-2 transition-all">
+                    👩‍⚕️ Unit 1: People & Work
+                </button>
+                <button onclick="selectUnit(2)" data-unit="2" class="unit-pill game-btn px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base border-2 transition-all">
+                    🌧️ Unit 2: Rainy Season
+                </button>
+                <button onclick="selectUnit(3)" data-unit="3" class="unit-pill game-btn px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base border-2 transition-all">
+                    🚦 Unit 3: Traffic Safety
+                </button>
+            </div>
+        </section>
+
+        <!-- 4 Game Mode Navigation Tabs -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
+            <button onclick="switchMode('studio')" id="tab-studio" class="mode-tab game-btn rounded-2xl p-3.5 text-left border-2 flex items-center gap-3">
+                <span class="text-3xl">🎙️</span>
+                <div>
+                    <div class="font-bold text-sm sm:text-base leading-tight">Word Studio</div>
+                    <div class="text-xs opacity-80 amharic">ቃላትን ተማር</div>
+                </div>
+            </button>
+            <button onclick="switchMode('quiz')" id="tab-quiz" class="mode-tab game-btn rounded-2xl p-3.5 text-left border-2 flex items-center gap-3">
+                <span class="text-3xl">🎯</span>
+                <div>
+                    <div class="font-bold text-sm sm:text-base leading-tight">Meaning Quiz</div>
+                    <div class="text-xs opacity-80 amharic">ትርጉም ፈልግ</div>
+                </div>
+            </button>
+            <button onclick="switchMode('ear')" id="tab-ear" class="mode-tab game-btn rounded-2xl p-3.5 text-left border-2 flex items-center gap-3">
+                <span class="text-3xl">🎧</span>
+                <div>
+                    <div class="font-bold text-sm sm:text-base leading-tight">Golden Ear</div>
+                    <div class="text-xs opacity-80 amharic">አዳምጥና ምረጥ</div>
+                </div>
+            </button>
+            <button onclick="switchMode('memory')" id="tab-memory" class="mode-tab game-btn rounded-2xl p-3.5 text-left border-2 flex items-center gap-3">
+                <span class="text-3xl">🧩</span>
+                <div>
+                    <div class="font-bold text-sm sm:text-base leading-tight">Memory Match</div>
+                    <div class="text-xs opacity-80 amharic">ጥንድ አዛምድ</div>
+                </div>
+            </button>
+        </section>
+
+        <!-- Audio Status Banner (subtle, non-intrusive) -->
+        <div id="audioStatus" class="hidden mb-4 mx-auto max-w-md bg-amber-100 border-2 border-amber-400 text-amber-900 rounded-2xl px-4 py-2 text-center text-sm font-semibold flex items-center justify-center gap-2 shadow-sm">
+            <span class="inline-block animate-spin">✨</span>
+            <span id="audioStatusText">British Golden Speaker is speaking...</span>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODE 1: GOLDEN VOICE WORD STUDIO (FLASHCARDS & PRONOUNCE) -->
+        <!-- ========================================================= -->
+        <section id="view-studio" class="game-view">
+            <!-- Search & Quick Info -->
+            <div class="bg-white/85 rounded-3xl p-4 sm:p-5 border-2 border-indigo-100 shadow-sm mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="text-center sm:text-left">
+                    <h2 class="text-lg sm:text-xl font-bold text-indigo-900">Tap any card to hear the British Golden Voice! 🇬🇧✨</h2>
+                    <p class="text-sm text-slate-600 amharic">የእንግሊዝኛ አጠራሩን እና የአማርኛ ትርጉሙን ለመማር ካርዶቹን ይንኩ።</p>
+                </div>
+                <div class="w-full sm:w-64 relative">
+                    <input id="studioSearch" type="text" oninput="renderStudio()" placeholder="Search word... / ቃል ፈልግ" class="w-full pl-10 pr-4 py-2.5 rounded-2xl border-2 border-indigo-200 focus:border-amber-400 outline-none bg-white font-medium text-sm">
+                    <span class="absolute left-3.5 top-2.5 text-slate-400">🔍</span>
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="studioGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 2: MEANING MATCH QUIZ (ENGLISH <-> AMHARIC)          -->
+        <!-- ========================================================= -->
+        <section id="view-quiz" class="game-view hidden">
+            <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-8 border-4 border-indigo-200 shadow-lg">
+                <!-- Quiz Header -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-orange-100 text-orange-700 border-2 border-orange-300 px-3 py-1 rounded-xl font-bold text-sm">
+                            🔥 Streak: <span id="quizStreak">0</span>
+                        </span>
+                        <span class="bg-indigo-100 text-indigo-700 border-2 border-indigo-200 px-3 py-1 rounded-xl font-bold text-sm">
+                            Q <span id="quizProgress">1</span>/10
+                        </span>
+                    </div>
+                    <!-- Direction Toggle -->
+                    <button onclick="toggleQuizDirection()" id="quizDirBtn" class="game-btn bg-purple-100 text-purple-800 border-2 border-purple-300 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+                        🇬🇧 English → 🇪🇹 አማርኛ
+                    </button>
+                </div>
+
+                <!-- Question Prompt Card -->
+                <div class="bg-gradient-to-br from-indigo-50 to-amber-50 rounded-3xl p-6 text-center border-2 border-amber-200 mb-6 relative">
+                    <div id="quizEmoji" class="text-5xl sm:text-6xl mb-3">👩‍🏫</div>
+                    <div id="quizPromptWord" class="text-3xl sm:text-4xl font-bold text-indigo-950 mb-2">teacher</div>
+                    <div id="quizHint" class="text-sm text-slate-600 mb-4 max-w-md mx-auto">A person who teaches students at school</div>
+
+                    <div class="flex items-center justify-center gap-3">
+                        <button onclick="speakCurrentQuizWord(false)" id="quizSpeakBtn" class="golden-btn text-white font-bold px-5 py-2.5 rounded-2xl flex items-center gap-2 text-sm sm:text-base">
+                            <span>🔊</span> Listen (British Voice)
+                        </button>
+                        <button onclick="speakCurrentQuizWord(true)" class="game-btn bg-white text-amber-800 border-2 border-amber-300 font-bold px-3.5 py-2.5 rounded-2xl text-sm">
+                            🐢 Slow
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 Answer Choices -->
+                <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Feedback Banner -->
+                <div id="quizFeedback" class="hidden rounded-2xl p-4 text-center font-bold text-base mb-4"></div>
+
+                <!-- Next Button -->
+                <div class="text-center">
+                    <button id="quizNextBtn" onclick="nextQuizQuestion()" class="hidden game-btn bg-emerald-500 text-white border-2 border-emerald-600 font-bold px-8 py-3 rounded-2xl text-lg">
+                        Next Word ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 3: GOLDEN EAR CHALLENGE (LISTEN & CATCH)             -->
+        <!-- ========================================================= -->
+        <section id="view-ear" class="game-view hidden">
+            <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 sm:p-8 border-4 border-amber-300 shadow-lg">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-amber-900">🎧 Golden Ear Challenge</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 amharic">ድምጹን በጥሞና አዳምጠው ትክክለኛውን የአማርኛ ትርጉም ይምረጡ!</p>
+                    </div>
+                    <span class="bg-amber-100 text-amber-800 border-2 border-amber-300 px-3 py-1 rounded-xl font-bold text-sm">
+                        🏆 Score: <span id="earScore">0</span>
+                    </span>
+                </div>
+
+                <!-- Giant Golden Speaker Button -->
+                <div class="flex flex-col items-center justify-center py-6 bg-gradient-to-b from-amber-50 to-orange-50 rounded-3xl border-2 border-amber-200 mb-6">
+                    <button onclick="playEarWord(false)" id="earBigSpeaker" class="golden-btn w-28 h-28 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center text-white mb-4">
+                        <span class="text-4xl sm:text-5xl">🎙️</span>
+                        <span class="text-xs font-bold mt-1 uppercase tracking-wide">Tap to Hear</span>
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <button onclick="playEarWord(true)" class="game-btn bg-white text-amber-800 border-2 border-amber-300 px-4 py-2 rounded-xl text-sm font-bold">
+                            🐢 Hear Slowly
+                        </button>
+                        <button onclick="toggleEarSpellHint()" id="earHintBtn" class="game-btn bg-sky-50 text-sky-800 border-2 border-sky-200 px-4 py-2 rounded-xl text-sm font-bold">
+                            💡 Show Clue
+                        </button>
+                    </div>
+                    <div id="earClueBox" class="hidden mt-3 text-sm font-semibold text-indigo-800 bg-white/90 px-4 py-2 rounded-xl border border-indigo-200"></div>
+                </div>
+
+                <!-- 4 Choices (Emoji + Amharic Meaning) -->
+                <div id="earOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <div id="earFeedback" class="hidden rounded-2xl p-4 text-center font-bold text-base mb-4"></div>
+
+                <div class="text-center">
+                    <button id="earNextBtn" onclick="nextEarRound()" class="hidden game-btn bg-amber-500 text-white border-2 border-amber-600 font-bold px-8 py-3 rounded-2xl text-lg">
+                        Next Sound 🎧➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 4: MEMORY PAIR MATCH (ENGLISH + AMHARIC)             -->
+        <!-- ========================================================= -->
+        <section id="view-memory" class="game-view hidden">
+            <div class="max-w-3xl mx-auto bg-white rounded-3xl p-5 sm:p-7 border-4 border-emerald-200 shadow-lg">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-emerald-900">🧩 Memory Pair Match</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 amharic">እንግሊዝኛውን ከአማርኛ ትርጉሙ ጋር ያዛምዱ! ሲገለበጥ ድምጹ ይሰማል።</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-emerald-100 text-emerald-800 border-2 border-emerald-300 px-3 py-1.5 rounded-xl font-bold text-sm">
+                            Moves: <span id="memMoves">0</span>
+                        </span>
+                        <span class="bg-amber-100 text-amber-800 border-2 border-amber-300 px-3 py-1.5 rounded-xl font-bold text-sm">
+                            Pairs: <span id="memPairs">0</span>/6
+                        </span>
+                        <button onclick="initMemoryGame()" class="game-btn bg-indigo-500 text-white border-2 border-indigo-600 px-3.5 py-1.5 rounded-xl font-bold text-sm">
+                            🔄 New Board
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 12 Memory Cards Grid -->
+                <div id="memoryGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Custom Celebration Modal (Never uses alert/confirm) -->
+    <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center border-4 border-amber-400 shadow-2xl pop-in">
+            <div id="modalEmoji" class="text-6xl mb-3">🏆</div>
+            <h3 id="modalTitle" class="text-2xl sm:text-3xl font-bold text-indigo-900 mb-2">Amazing Job!</h3>
+            <p id="modalMessage" class="text-slate-600 text-base mb-6 amharic">ጎበዝ! ሁሉንም በሚገባ ሰርተሃል!</p>
+            <button onclick="closeModal()" class="golden-btn text-white font-bold px-8 py-3 rounded-2xl text-lg w-full">
+                Play Again! ✨
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. GRADE 4 VOCABULARY DATABASE (UNITS 1, 2, 3 — ENGLISH & AMHARIC)
+           Directly based on "English for Ethiopia — Grade 4 Student's Book"
+           ===================================================================== */
+        const VOCABULARY = [
+            // --- UNIT 1: PEOPLE AND THEIR WORK ---
+            { id: "u1_1", unit: 1, word: "actor", amharic: "ተዋናይ", phonetic: "/ˈæk.tə/", emoji: "🎭", context: "A person who acts in plays, movies, or television shows." },
+            { id: "u1_2", unit: 1, word: "barber", amharic: "ፀጉር ቆራጭ", phonetic: "/ˈbɑː.bə/", emoji: "💈", context: "A person who cuts hair." },
+            { id: "u1_3", unit: 1, word: "cashier", amharic: "ገንዘብ ተቀባይ", phonetic: "/kæʃˈɪə/", emoji: "💵", context: "A person who handles money and payments in a shop or bank." },
+            { id: "u1_4", unit: 1, word: "cleaner", amharic: "ጽዳት ሰራተኛ", phonetic: "/ˈkliː.nə/", emoji: "🧹", context: "A person whose job is to clean buildings or rooms." },
+            { id: "u1_5", unit: 1, word: "dentist", amharic: "የጥርስ ሐኪም", phonetic: "/ˈden.tɪst/", emoji: "🦷", context: "A person who treats people's teeth and toothaches." },
+            { id: "u1_6", unit: 1, word: "doctor", amharic: "ሐኪም", phonetic: "/ˈdɒk.tə/", emoji: "👨‍⚕️", context: "A medical professional who treats sick or injured patients." },
+            { id: "u1_7", unit: 1, word: "farmer", amharic: "ገበሬ", phonetic: "/ˈfɑː.mə/", emoji: "👨‍🌾", context: "A person who grows plants and vegetables to feed people." },
+            { id: "u1_8", unit: 1, word: "feed", amharic: "መመገብ", phonetic: "/fiːd/", emoji: "🍲", context: "To give food to people or animals." },
+            { id: "u1_9", unit: 1, word: "fire fighter", amharic: "የእሳት አደጋ ሰራተኛ", phonetic: "/ˈfaɪə ˌfaɪ.tə/", emoji: "🧑‍🚒", context: "A person whose job is to put out fires." },
+            { id: "u1_10", unit: 1, word: "grow", amharic: "ማብቀል / ማሳደግ", phonetic: "/ɡrəʊ/", emoji: "🌱", context: "To cultivate plants and vegetables." },
+            { id: "u1_11", unit: 1, word: "guard", amharic: "ዘበኛ / ጠባቂ", phonetic: "/ɡɑːd/", emoji: "🛡️", context: "A person who watches over and protects a place or people." },
+            { id: "u1_12", unit: 1, word: "nurse", amharic: "ነርስ", phonetic: "/nɜːs/", emoji: "👩‍⚕️", context: "Works in a hospital, helps doctors, and looks after ill patients." },
+            { id: "u1_13", unit: 1, word: "painter", amharic: "ሰዓሊ / ቀለም ቀቢ", phonetic: "/ˈpeɪn.tə/", emoji: "🎨", context: "A person who paints pictures or buildings." },
+            { id: "u1_14", unit: 1, word: "pilot", amharic: "አብራሪ", phonetic: "/ˈpaɪ.lət/", emoji: "✈️", context: "A person who flies airplanes." },
+            { id: "u1_15", unit: 1, word: "shop keeper", amharic: "ባለሱቅ", phonetic: "/ˈʃɒpˌkiː.pə/", emoji: "🏪", context: "A person who works in a shop selling goods to customers." },
+            { id: "u1_16", unit: 1, word: "sing", amharic: "መዘመር / መዝፈን", phonetic: "/sɪŋ/", emoji: "🎤", context: "To make musical sounds with the voice." },
+            { id: "u1_17", unit: 1, word: "speak", amharic: "መናገር", phonetic: "/spiːk/", emoji: "🗣️", context: "To talk or communicate in a language, such as English." },
+            { id: "u1_18", unit: 1, word: "teach", amharic: "ማስተማር", phonetic: "/tiːtʃ/", emoji: "📖", context: "To instruct students in subjects like science or English." },
+            { id: "u1_19", unit: 1, word: "teacher", amharic: "መምህር", phonetic: "/ˈtiː.tʃə/", emoji: "👩‍🏫", context: "A person who teaches students at school." },
+            { id: "u1_20", unit: 1, word: "tour guide", amharic: "አስጎብኚ", phonetic: "/tʊə ɡaɪd/", emoji: "🗺️", context: "Takes tourists to visit museums and parks." },
+            { id: "u1_21", unit: 1, word: "waiter", amharic: "አስተናጋጅ", phonetic: "/ˈweɪ.tə/", emoji: "🍽️", context: "Serves food and drinks to customers in a restaurant." },
+            { id: "u1_22", unit: 1, word: "hospital", amharic: "ሆስፒታል", phonetic: "/ˈhɒs.pɪ.təl/", emoji: "🏥", context: "A building where sick or injured people get treatment." },
+            { id: "u1_23", unit: 1, word: "library", amharic: "ቤተ መጻሕፍት", phonetic: "/ˈlaɪ.brər.i/", emoji: "📚", context: "A quiet place filled with books to read and borrow." },
+            { id: "u1_24", unit: 1, word: "pharmacy", amharic: "መድኃኒት ቤት", phonetic: "/ˈfɑː.mə.si/", emoji: "💊", context: "A place where people buy medicine." },
+            { id: "u1_25", unit: 1, word: "school", amharic: "ትምህርት ቤት", phonetic: "/skuːl/", emoji: "🏫", context: "A place where children go to learn." },
+
+            // --- UNIT 2: RAINY SEASON ---
+            { id: "u2_1", unit: 2, word: "cloud", amharic: "ደመና", phonetic: "/klaʊd/", emoji: "☁️", context: "Water vapour collected in the sky that causes rain." },
+            { id: "u2_2", unit: 2, word: "cool", amharic: "ቀዝቃዛ / ነፋሻማ", phonetic: "/kuːl/", emoji: "🌬️", context: "Pleasantly cold; free from intense heat." },
+            { id: "u2_3", unit: 2, word: "enough", amharic: "በቂ", phonetic: "/ɪˈnʌf/", emoji: "✅", context: "Sufficient; as much as needed." },
+            { id: "u2_4", unit: 2, word: "environment", amharic: "አካባቢ", phonetic: "/ɪnˈvaɪ.rən.mənt/", emoji: "🌍", context: "Our natural surroundings: land, air, water, and plants." },
+            { id: "u2_5", unit: 2, word: "essential", amharic: "አስፈላጊ / ወሳኝ", phonetic: "/ɪˈsen.ʃəl/", emoji: "⭐", context: "Very important or necessary for life and survival." },
+            { id: "u2_6", unit: 2, word: "favourable", amharic: "ምቹ / ጥሩ", phonetic: "/ˈfeɪ.vər.ə.bəl/", emoji: "👍", context: "Good, helpful, or suitable for plants and animals." },
+            { id: "u2_7", unit: 2, word: "heat", amharic: "ሙቀት", phonetic: "/hiːt/", emoji: "☀️", context: "Warmth or high temperature from the sun." },
+            { id: "u2_8", unit: 2, word: "lake", amharic: "ሐይቅ", phonetic: "/leɪk/", emoji: "🏞️", context: "A large body of water surrounded by land." },
+            { id: "u2_9", unit: 2, word: "rain", amharic: "ዝናብ", phonetic: "/reɪn/", emoji: "🌧️", context: "Water falling from clouds in drops." },
+            { id: "u2_10", unit: 2, word: "relief", amharic: "እፎይታ", phonetic: "/rɪˈliːf/", emoji: "😌", context: "Comfort or ease from the heat of the sun." },
+            { id: "u2_11", unit: 2, word: "remove", amharic: "ማስወገድ / ማንሳት", phonetic: "/rɪˈmuːv/", emoji: "📤", context: "To take something out or away." },
+            { id: "u2_12", unit: 2, word: "river", amharic: "ወንዝ", phonetic: "/ˈrɪv.ə/", emoji: "🌊", context: "A large natural stream of flowing water." },
+            { id: "u2_13", unit: 2, word: "season", amharic: "ወቅት", phonetic: "/ˈsiː.zən/", emoji: "🗓️", context: "A main division of the year, such as the rainy or dry season." },
+            { id: "u2_14", unit: 2, word: "sky", amharic: "ሰማይ", phonetic: "/skaɪ/", emoji: "🌤️", context: "The space above the earth where clouds and the sun are seen." },
+            { id: "u2_15", unit: 2, word: "vapour", amharic: "እንፋሎት", phonetic: "/ˈveɪ.pə/", emoji: "💨", context: "Water from rivers and lakes that rises into the sky due to heat." },
+            { id: "u2_16", unit: 2, word: "rainbow", amharic: "ቀስተ ደመና", phonetic: "/ˈreɪn.bəʊ/", emoji: "🌈", context: "Compound word (rain + bow): colourful arch in the sky." },
+            { id: "u2_17", unit: 2, word: "raindrops", amharic: "የዝናብ ጠብታዎች", phonetic: "/ˈreɪn.drɒps/", emoji: "💧", context: "Compound word (rain + drops): single drops of falling rain." },
+            { id: "u2_18", unit: 2, word: "umbrella", amharic: "ጃንጥላ", phonetic: "/ʌmˈbrel.ə/", emoji: "☂️", context: "Held over your head to stay dry in the rain." },
+            { id: "u2_19", unit: 2, word: "classroom", amharic: "መማሪያ ክፍል", phonetic: "/ˈklɑːs.ruːm/", emoji: "🎒", context: "Compound word (class + room): room where students learn." },
+            { id: "u2_20", unit: 2, word: "bedroom", amharic: "መኝታ ቤት", phonetic: "/ˈbed.ruːm/", emoji: "🛏️", context: "Compound word (bed + room): room for sleeping." },
+            { id: "u2_21", unit: 2, word: "blackboard", amharic: "ጥቁር ሰሌዳ", phonetic: "/ˈblæk.bɔːd/", emoji: "🖍️", context: "Compound word (black + board): board used in class." },
+            { id: "u2_22", unit: 2, word: "sunset", amharic: "የፀሐይ መጥለቅ", phonetic: "/ˈsʌn.set/", emoji: "🌅", context: "Compound word (sun + set): evening when the sun goes down." },
+            { id: "u2_23", unit: 2, word: "indoor", amharic: "የቤት ውስጥ", phonetic: "/ˈɪn.dɔː/", emoji: "🏠", context: "Compound word (in + door): happening inside a building." },
+            { id: "u2_24", unit: 2, word: "outdoor", amharic: "የውጭ", phonetic: "/ˈaʊt.dɔː/", emoji: "🌳", context: "Compound word (out + door): happening outside in the open air." },
+
+            // --- UNIT 3: TRAFFIC SAFETY ---
+            { id: "u3_1", unit: 3, word: "accident", amharic: "አደጋ", phonetic: "/ˈæk.sɪ.dənt/", emoji: "💥", context: "A car crash or collision on the road." },
+            { id: "u3_2", unit: 3, word: "drive", amharic: "መንዳት", phonetic: "/draɪv/", emoji: "🚘", context: "To operate and control the movement of a vehicle." },
+            { id: "u3_3", unit: 3, word: "footbridge", amharic: "የእግረኛ ድልድይ", phonetic: "/ˈfʊt.brɪdʒ/", emoji: "🌉", context: "A bridge built for pedestrians to cross a busy road safely." },
+            { id: "u3_4", unit: 3, word: "green light", amharic: "አረንጓዴ መብራት", phonetic: "/ɡriːn laɪt/", emoji: "🟢", context: "Traffic light colour that means 'Go'." },
+            { id: "u3_5", unit: 3, word: "helmet", amharic: "የራስ ቁር", phonetic: "/ˈhel.mɪt/", emoji: "⛑️", context: "Protective headgear worn when riding a bicycle or motorcycle." },
+            { id: "u3_6", unit: 3, word: "highway", amharic: "አውራ ጎዳና", phonetic: "/ˈhaɪ.weɪ/", emoji: "🛣️", context: "A main public road connecting towns or cities." },
+            { id: "u3_7", unit: 3, word: "left", amharic: "ግራ", phonetic: "/left/", emoji: "⬅️", context: "Direction to look before crossing the road." },
+            { id: "u3_8", unit: 3, word: "look", amharic: "መመልከት", phonetic: "/lʊk/", emoji: "👀", context: "Check left, right, and left again before crossing a road." },
+            { id: "u3_9", unit: 3, word: "pedestrian", amharic: "እግረኛ", phonetic: "/pəˈdes.tri.ən/", emoji: "🚶", context: "A person walking on or crossing a road." },
+            { id: "u3_10", unit: 3, word: "policeman", amharic: "ፖሊስ", phonetic: "/pəˈliːs.mən/", emoji: "👮", context: "Police officer who helps manage traffic and road safety." },
+            { id: "u3_11", unit: 3, word: "road", amharic: "መንገድ", phonetic: "/rəʊd/", emoji: "🛤️", context: "A surface built for vehicles and people to travel on." },
+            { id: "u3_12", unit: 3, word: "safety", amharic: "ደህንነት", phonetic: "/ˈseɪf.ti/", emoji: "🛡️", context: "Being free from danger or risk." },
+            { id: "u3_13", unit: 3, word: "seat belt", amharic: "የመቀመጫ ቀበቶ", phonetic: "/ˈsiːt ˌbelt/", emoji: "🪢", context: "A safety strap worn while travelling in a car." },
+            { id: "u3_14", unit: 3, word: "speed", amharic: "ፍጥነት", phonetic: "/spiːd/", emoji: "⚡", context: "How fast a vehicle or person moves." },
+            { id: "u3_15", unit: 3, word: "stop", amharic: "ቁም", phonetic: "/stɒp/", emoji: "🛑", context: "What the red traffic light means." },
+            { id: "u3_16", unit: 3, word: "telephone", amharic: "ስልክ", phonetic: "/ˈtel.ɪ.fəʊn/", emoji: "📱", context: "Drivers must never talk or text on it while driving." },
+            { id: "u3_17", unit: 3, word: "traffic", amharic: "ትራፊክ", phonetic: "/ˈtræf.ɪk/", emoji: "🚦", context: "Vehicles moving along a public road." },
+            { id: "u3_18", unit: 3, word: "walk", amharic: "መራመድ", phonetic: "/wɔːk/", emoji: "🚶‍♀️", context: "To stroll or move on foot." },
+            { id: "u3_19", unit: 3, word: "window", amharic: "መስኮት", phonetic: "/ˈwɪn.dəʊ/", emoji: "🪟", context: "Keep your head and hands inside the bus window!" },
+            { id: "u3_20", unit: 3, word: "zebra crossing", amharic: "የዜብራ መሻገሪያ", phonetic: "/ˌzeb.rə ˈkrɒs.ɪŋ/", emoji: "🦓", context: "Marked white stripes on a road used to cross safely." },
+            { id: "u3_21", unit: 3, word: "careful", amharic: "ጥንቁቅ", phonetic: "/ˈkeə.fəl/", emoji: "🧠", context: "Paying attention to stay safe (opposite of careless)." },
+            { id: "u3_22", unit: 3, word: "careless", amharic: "ግድየለሽ", phonetic: "/ˈkeə.ləs/", emoji: "⚠️", context: "Not paying attention (opposite of careful)." },
+            { id: "u3_23", unit: 3, word: "forbidden", amharic: "የተከለከለ", phonetic: "/fəˈbɪd.ən/", emoji: "🚫", context: "Not allowed by the rules (opposite of allowed)." },
+            { id: "u3_24", unit: 3, word: "allowed", amharic: "የተፈቀደ", phonetic: "/əˈlaʊd/", emoji: "✔️", context: "Permitted by the rules (opposite of forbidden)." },
+            { id: "u3_25", unit: 3, word: "obey", amharic: "መታዘዝ", phonetic: "/əʊˈbeɪ/", emoji: "🤝", context: "To follow traffic rules (opposite of refuse)." }
+        ];
+
+        /* =====================================================================
+           2. APPLICATION STATE
+           ===================================================================== */
+        const state = {
+            unit: 'all',
+            mode: 'studio',
+            stars: 0,
+            sfxEnabled: true,
+            // Quiz state
+            quizDirection: 'en-to-am', // or 'am-to-en'
+            quizQueue: [],
+            quizIndex: 0,
+            quizCurrent: null,
+            quizStreak: 0,
+            quizAnswered: false,
+            // Golden Ear state
+            earCurrent: null,
+            earScore: 0,
+            earAnswered: false,
+            // Memory Game state
+            memCards: [],
+            memFlipped: [],
+            memMatchedCount: 0,
+            memMoves: 0,
+            memLocked: false,
+            // TTS Audio Cache & Active Player
+            audioCache: new Map(),
+            currentAudio: null
+        };
+
+        /* =====================================================================
+           3. GEMINI 2.5 FLASH TTS — BRITISH SPEAKER WITH GOLDEN VOICE
+           Converts raw signed PCM16 audio to WAV and caches results
+           ===================================================================== */
+        const apiKey = ""; // Automatically injected at runtime
+
+        /**
+         * Converts a base64 string into an ArrayBuffer.
+         */
+        function base64ToArrayBuffer(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        /**
+         * Wraps raw signed 16-bit PCM audio data into a playable WAV Blob.
+         */
+        function pcmToWav(pcm16, sampleRate = 24000) {
+            const numChannels = 1;
+            const bitsPerSample = 16;
+            const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+            const blockAlign = numChannels * (bitsPerSample / 8);
+            const dataSize = pcm16.length * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            function writeString(offset, str) {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            }
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true); // PCM chunk size
+            view.setUint16(20, 1, true);  // AudioFormat = 1 (PCM)
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitsPerSample, true);
+            writeString(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let offset = 44;
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(offset, pcm16[i], true);
+                offset += 2;
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        /**
+         * Calls Gemini TTS with exponential backoff (1s, 2s, 4s) for reliability.
+         */
+        async function fetchGoldenBritishTTS(textToSpeak, slow = false, voiceName = 'Sulafat') {
+            const stylePrompt = slow
+                ? `Speak very slowly, warmly, and clearly in a rich, golden British English RP voice, enunciating every syllable gently for a child: "${textToSpeak}"`
+                : `Speak in a warm, rich, golden British English RP voice, clearly and cheerfully for a young student: "${textToSpeak}"`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: stylePrompt }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: voiceName }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            const delays = [1000, 2000, 4000];
+
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (attempt < delays.length) {
+                            await new Promise(r => setTimeout(r, delays[attempt]));
+                            continue;
+                        }
+                        throw new Error(`TTS HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const part = result?.candidates?.[0]?.content?.parts?.[0];
+                    const audioData = part?.inlineData?.data;
+                    const mimeType = part?.inlineData?.mimeType;
+
+                    if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                        const rateMatch = mimeType.match(/rate=(\d+)/);
+                        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                        const pcmBuffer = base64ToArrayBuffer(audioData);
+                        const pcm16 = new Int16Array(pcmBuffer);
+                        const wavBlob = pcmToWav(pcm16, sampleRate);
+                        return URL.createObjectURL(wavBlob);
+                    }
+                    throw new Error("Missing audio inlineData");
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    } else {
+                        throw err;
+                    }
+                }
+            }
+        }
+
+        /**
+         * Fallback to browser Web Speech API (en-GB) if offline or API unavailable.
+         */
+        function speakFallbackBritish(text, slow = false) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-GB';
+            utter.rate = slow ? 0.65 : 0.92;
+            utter.pitch = 1.0;
+
+            const voices = window.speechSynthesis.getVoices();
+            const gbVoice = voices.find(v => v.lang === 'en-GB' && /Google|Daniel|Serena|Martha|Arthur/i.test(v.name))
+                         || voices.find(v => v.lang.startsWith('en-GB'))
+                         || voices.find(v => v.lang.startsWith('en'));
+            if (gbVoice) utter.voice = gbVoice;
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        /**
+         * Main pronunciation helper: plays cached or freshly generated British Golden Voice.
+         */
+        async function speakWord(word, slow = false, buttonEl = null) {
+            const voiceSelect = document.getElementById('voiceSelect');
+            const voiceName = voiceSelect ? voiceSelect.value : 'Sulafat';
+            const cacheKey = `${voiceName}|${slow ? 'slow' : 'norm'}|${word.toLowerCase()}`;
+
+            // Stop any currently playing audio
+            if (state.currentAudio) {
+                state.currentAudio.pause();
+                state.currentAudio = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            const statusBar = document.getElementById('audioStatus');
+            const statusText = document.getElementById('audioStatusText');
+
+            if (buttonEl) buttonEl.classList.add('speaking-pulse');
+            statusBar.classList.remove('hidden');
+            statusText.textContent = slow
+                ? `🇬🇧 Speaking "${word}" slowly...`
+                : `🇬🇧 Golden British Voice: "${word}"`;
+
+            try {
+                let audioUrl = state.audioCache.get(cacheKey);
+                if (!audioUrl) {
+                    audioUrl = await fetchGoldenBritishTTS(word, slow, voiceName);
+                    state.audioCache.set(cacheKey, audioUrl);
+                }
+
+                const audio = new Audio(audioUrl);
+                state.currentAudio = audio;
+
+                audio.onended = () => {
+                    if (buttonEl) buttonEl.classList.remove('speaking-pulse');
+                    statusBar.classList.add('hidden');
+                };
+                audio.onerror = () => {
+                    if (buttonEl) buttonEl.classList.remove('speaking-pulse');
+                    statusBar.classList.add('hidden');
+                };
+
+                await audio.play();
+            } catch (e) {
+                // Seamless fallback to British browser voice
+                speakFallbackBritish(word, slow);
+                setTimeout(() => {
+                    if (buttonEl) buttonEl.classList.remove('speaking-pulse');
+                    statusBar.classList.add('hidden');
+                }, 1400);
+            }
+        }
+
+        /* =====================================================================
+           4. TONE.JS CHEERFUL SOUND EFFECTS & CONFETTI
+           ===================================================================== */
+        let synth = null;
+
+        function ensureTone() {
+            if (!state.sfxEnabled) return false;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.4 }
+                    }).toDestination();
+                    synth.volume.value = -8;
+                }
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        function playSFX(type) {
+            if (!ensureTone()) return;
+            const now = Tone.now();
+            if (type === 'correct') {
+                synth.triggerAttackRelease("C5", "16n", now);
+                synth.triggerAttackRelease("E5", "16n", now + 0.09);
+                synth.triggerAttackRelease("G5", "8n", now + 0.18);
+            } else if (type === 'wrong') {
+                synth.triggerAttackRelease("E3", "16n", now);
+                synth.triggerAttackRelease("D3", "8n", now + 0.12);
+            } else if (type === 'flip') {
+                synth.triggerAttackRelease("A4", "32n", now);
+            } else if (type === 'win') {
+                ["C5", "E5", "G5", "C6"].forEach((note, i) => {
+                    synth.triggerAttackRelease(note, "8n", now + i * 0.11);
+                });
+            }
+        }
+
+        function toggleSFX() {
+            state.sfxEnabled = !state.sfxEnabled;
+            document.getElementById('sfxIcon').textContent = state.sfxEnabled ? '🔊' : '🔇';
+        }
+
+        function addStars(amount) {
+            state.stars += amount;
+            const el = document.getElementById('starCount');
+            el.textContent = state.stars;
+            el.parentElement.classList.add('pop-in');
+            setTimeout(() => el.parentElement.classList.remove('pop-in'), 350);
+        }
+
+        function burstConfetti(x = window.innerWidth / 2, y = window.innerHeight / 3) {
+            const colors = ['#F59E0B', '#10B981', '#3B82F6', '#EC4899', '#8B5CF6', '#EF4444'];
+            for (let i = 0; i < 24; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.left = (x + (Math.random() - 0.5) * 180) + 'px';
+                piece.style.top = (y + (Math.random() - 0.5) * 80) + 'px';
+                piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 1350);
+            }
+        }
+
+        /* =====================================================================
+           5. UNIT FILTERING & NAVIGATION
+           ===================================================================== */
+        function getFilteredWords() {
+            if (state.unit === 'all') return VOCABULARY;
+            return VOCABULARY.filter(item => item.unit === state.unit);
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function selectUnit(unit) {
+            state.unit = unit;
+            playSFX('flip');
+
+            // Update pill styles
+            document.querySelectorAll('.unit-pill').forEach(btn => {
+                const isActive = String(btn.dataset.unit) === String(unit);
+                if (isActive) {
+                    btn.className = "unit-pill game-btn px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base border-2 bg-indigo-600 text-white border-indigo-700";
+                } else {
+                    btn.className = "unit-pill game-btn px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base border-2 bg-white text-indigo-900 border-indigo-200";
+                }
+            });
+
+            // Refresh active view
+            if (state.mode === 'studio') renderStudio();
+            if (state.mode === 'quiz') initQuiz();
+            if (state.mode === 'ear') initEarGame();
+            if (state.mode === 'memory') initMemoryGame();
+        }
+
+        function switchMode(mode) {
+            state.mode = mode;
+            playSFX('flip');
+
+            // Hide all views
+            document.querySelectorAll('.game-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${mode}`).classList.remove('hidden');
+
+            // Update tab styles
+            const colors = {
+                studio: { active: "bg-indigo-600 text-white border-indigo-700", idle: "bg-white text-indigo-900 border-indigo-200" },
+                quiz:   { active: "bg-purple-600 text-white border-purple-700", idle: "bg-white text-purple-900 border-purple-200" },
+                ear:    { active: "bg-amber-500 text-white border-amber-600",   idle: "bg-white text-amber-900 border-amber-200" },
+                memory: { active: "bg-emerald-600 text-white border-emerald-700", idle: "bg-white text-emerald-900 border-emerald-200" }
+            };
+
+            Object.keys(colors).forEach(key => {
+                const tab = document.getElementById(`tab-${key}`);
+                const styleSet = key === mode ? colors[key].active : colors[key].idle;
+                tab.className = `mode-tab game-btn rounded-2xl p-3.5 text-left border-2 flex items-center gap-3 ${styleSet}`;
+            });
+
+            // Initialize chosen game
+            if (mode === 'studio') renderStudio();
+            if (mode === 'quiz') initQuiz();
+            if (mode === 'ear') initEarGame();
+            if (mode === 'memory') initMemoryGame();
+        }
+
+        /* =====================================================================
+           6. MODE 1: GOLDEN VOICE WORD STUDIO
+           ===================================================================== */
+        function renderStudio() {
+            const grid = document.getElementById('studioGrid');
+            const query = (document.getElementById('studioSearch').value || '').trim().toLowerCase();
+            const words = getFilteredWords().filter(w =>
+                w.word.toLowerCase().includes(query) ||
+                w.amharic.includes(query) ||
+                w.context.toLowerCase().includes(query)
+            );
+
+            const unitBadges = {
+                1: { label: 'Unit 1', cls: 'bg-sky-100 text-sky-800' },
+                2: { label: 'Unit 2', cls: 'bg-teal-100 text-teal-800' },
+                3: { label: 'Unit 3', cls: 'bg-rose-100 text-rose-800' }
+            };
+
+            if (words.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-3xl border-2 border-dashed border-slate-300 text-slate-500 font-semibold">No words matched your search. Try another word! 🔍</div>`;
+                return;
+            }
+
+            grid.innerHTML = words.map(item => {
+                const badge = unitBadges[item.unit];
+                return `
+                    <div class="bg-white rounded-3xl p-5 border-2 border-indigo-100 shadow-sm hover:shadow-md hover:border-amber-300 transition-all flex flex-col justify-between pop-in">
+                        <div>
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-4xl bg-amber-50 w-14 h-14 rounded-2xl flex items-center justify-center border border-amber-200">${item.emoji}</span>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-xl ${badge.cls}">${badge.label}</span>
+                            </div>
+                            <h3 class="text-2xl font-bold text-indigo-950 capitalize">${item.word}</h3>
+                            <div class="text-xs text-slate-400 font-medium mb-2">${item.phonetic}</div>
+                            <div class="amharic text-xl font-bold text-amber-700 bg-amber-50/80 border border-amber-200 rounded-xl px-3 py-2 mb-3">
+                                ${item.amharic}
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">${item.context}</p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                            <button onclick="studioSpeak('${item.word.replace(/'/g, "\\'")}', false, this)" class="golden-btn flex-1 text-white font-bold py-2.5 px-3 rounded-2xl text-sm flex items-center justify-center gap-1.5">
+                                <span>🔊</span> British Voice
+                            </button>
+                            <button onclick="studioSpeak('${item.word.replace(/'/g, "\\'")}', true, this)" class="game-btn bg-indigo-50 text-indigo-800 border-2 border-indigo-200 font-bold py-2.5 px-3 rounded-2xl text-sm" title="Pronounce slowly">
+                                🐢 Slow
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function studioSpeak(word, slow, btn) {
+            addStars(1);
+            speakWord(word, slow, btn);
+        }
+
+        /* =====================================================================
+           7. MODE 2: MEANING MATCH QUIZ
+           ===================================================================== */
+        function initQuiz() {
+            const pool = shuffleArray(getFilteredWords());
+            state.quizQueue = pool.slice(0, Math.min(10, pool.length));
+            state.quizIndex = 0;
+            state.quizStreak = 0;
+            document.getElementById('quizStreak').textContent = '0';
+            loadQuizQuestion();
+        }
+
+        function toggleQuizDirection() {
+            state.quizDirection = state.quizDirection === 'en-to-am' ? 'am-to-en' : 'en-to-am';
+            document.getElementById('quizDirBtn').textContent =
+                state.quizDirection === 'en-to-am' ? '🇬🇧 English → 🇪🇹 አማርኛ' : '🇪🇹 አማርኛ → 🇬🇧 English';
+            playSFX('flip');
+            loadQuizQuestion();
+        }
+
+        function loadQuizQuestion() {
+            if (state.quizIndex >= state.quizQueue.length) {
+                playSFX('win');
+                burstConfetti();
+                showModal('🏆', 'Quiz Champion!', `You finished all ${state.quizQueue.length} words! ጎበዝ! Keep earning stars!`, () => initQuiz());
+                return;
+            }
+
+            state.quizAnswered = false;
+            const current = state.quizQueue[state.quizIndex];
+            state.quizCurrent = current;
+
+            document.getElementById('quizProgress').textContent = `${state.quizIndex + 1}/${state.quizQueue.length}`;
+            document.getElementById('quizEmoji').textContent = current.emoji;
+            document.getElementById('quizFeedback').classList.add('hidden');
+            document.getElementById('quizNextBtn').classList.add('hidden');
+
+            const promptEl = document.getElementById('quizPromptWord');
+            const hintEl = document.getElementById('quizHint');
+
+            if (state.quizDirection === 'en-to-am') {
+                promptEl.textContent = current.word;
+                promptEl.className = "text-3xl sm:text-4xl font-bold text-indigo-950 mb-2 capitalize";
+                hintEl.textContent = current.context;
+            } else {
+                promptEl.textContent = current.amharic;
+                promptEl.className = "amharic text-3xl sm:text-4xl font-bold text-amber-800 mb-2";
+                hintEl.textContent = "Find the matching English word!";
+            }
+
+            // Pick 3 distractors from filtered words (or all words if needed)
+            const allPool = getFilteredWords().length >= 4 ? getFilteredWords() : VOCABULARY;
+            const distractors = shuffleArray(allPool.filter(w => w.id !== current.id)).slice(0, 3);
+            const options = shuffleArray([current, ...distractors]);
+
+            const optionsEl = document.getElementById('quizOptions');
+            optionsEl.innerHTML = options.map(opt => {
+                const label = state.quizDirection === 'en-to-am' ? opt.amharic : opt.word;
+                const extraClass = state.quizDirection === 'en-to-am' ? 'amharic text-lg sm:text-xl' : 'text-lg sm:text-xl capitalize';
+                return `
+                    <button onclick="checkQuizAnswer('${opt.id}', this)" class="quiz-opt game-btn bg-white hover:bg-indigo-50 text-slate-800 border-2 border-indigo-200 rounded-2xl p-4 font-bold ${extraClass} transition-all">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+
+            // Automatically pronounce English word when in English -> Amharic mode
+            if (state.quizDirection === 'en-to-am') {
+                speakWord(current.word, false, document.getElementById('quizSpeakBtn'));
+            }
+        }
+
+        function speakCurrentQuizWord(slow) {
+            if (!state.quizCurrent) return;
+            speakWord(state.quizCurrent.word, slow, document.getElementById('quizSpeakBtn'));
+        }
+
+        function checkQuizAnswer(selectedId, btnEl) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const isCorrect = selectedId === state.quizCurrent.id;
+            const feedback = document.getElementById('quizFeedback');
+
+            // Highlight buttons
+            document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                btnEl.className = "quiz-opt game-btn bg-emerald-500 text-white border-2 border-emerald-600 rounded-2xl p-4 font-bold text-lg sm:text-xl amharic";
+                state.quizStreak++;
+                addStars(5);
+                playSFX('correct');
+                burstConfetti();
+                feedback.className = "rounded-2xl p-4 text-center font-bold text-base mb-4 bg-emerald-100 text-emerald-800 border-2 border-emerald-300 amharic pop-in";
+                feedback.innerHTML = `🎉 Correct! ጎበዝ! <b>${state.quizCurrent.word}</b> = <b>${state.quizCurrent.amharic}</b> (+5 ⭐)`;
+                if (state.quizDirection === 'am-to-en') {
+                    speakWord(state.quizCurrent.word, false);
+                }
+            } else {
+                btnEl.className = "quiz-opt game-btn bg-rose-500 text-white border-2 border-rose-600 rounded-2xl p-4 font-bold text-lg sm:text-xl amharic shake-anim";
+                state.quizStreak = 0;
+                playSFX('wrong');
+                feedback.className = "rounded-2xl p-4 text-center font-bold text-base mb-4 bg-rose-100 text-rose-800 border-2 border-rose-300 amharic pop-in";
+                feedback.innerHTML = `💡 Good try! <b>${state.quizCurrent.word}</b> means <b>${state.quizCurrent.amharic}</b>.`;
+                speakWord(state.quizCurrent.word, false);
+            }
+
+            document.getElementById('quizStreak').textContent = state.quizStreak;
+            feedback.classList.remove('hidden');
+            document.getElementById('quizNextBtn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            state.quizIndex++;
+            loadQuizQuestion();
+        }
+
+        /* =====================================================================
+           8. MODE 3: GOLDEN EAR CHALLENGE (PURE LISTENING GAME)
+           ===================================================================== */
+        function initEarGame() {
+            state.earScore = 0;
+            document.getElementById('earScore').textContent = '0';
+            nextEarRound();
+        }
+
+        function nextEarRound() {
+            state.earAnswered = false;
+            const pool = getFilteredWords().length >= 4 ? getFilteredWords() : VOCABULARY;
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+            state.earCurrent = chosen;
+
+            document.getElementById('earFeedback').classList.add('hidden');
+            document.getElementById('earNextBtn').classList.add('hidden');
+            document.getElementById('earClueBox').classList.add('hidden');
+            document.getElementById('earClueBox').textContent = `Clue: ${chosen.context}`;
+
+            const distractors = shuffleArray(pool.filter(w => w.id !== chosen.id)).slice(0, 3);
+            const options = shuffleArray([chosen, ...distractors]);
+
+            const optionsEl = document.getElementById('earOptions');
+            optionsEl.innerHTML = options.map(opt => `
+                <button onclick="checkEarAnswer('${opt.id}', this)" class="ear-opt game-btn bg-white hover:bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center gap-3 text-left">
+                    <span class="text-3xl bg-amber-50 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">${opt.emoji}</span>
+                    <div>
+                        <div class="amharic font-bold text-lg text-slate-800">${opt.amharic}</div>
+                        <div class="text-xs text-slate-400 font-medium">Tap to catch!</div>
+                    </div>
+                </button>
+            `).join('');
+
+            // Automatically speak the mystery word!
+            playEarWord(false);
+        }
+
+        function playEarWord(slow) {
+            if (!state.earCurrent) return;
+            speakWord(state.earCurrent.word, slow, document.getElementById('earBigSpeaker'));
+        }
+
+        function toggleEarSpellHint() {
+            document.getElementById('earClueBox').classList.toggle('hidden');
+            playSFX('flip');
+        }
+
+        function checkEarAnswer(selectedId, btnEl) {
+            if (state.earAnswered) return;
+            state.earAnswered = true;
+
+            const isCorrect = selectedId === state.earCurrent.id;
+            const feedback = document.getElementById('earFeedback');
+            document.querySelectorAll('.ear-opt').forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                btnEl.className = "ear-opt game-btn bg-emerald-500 text-white border-2 border-emerald-600 rounded-2xl p-4 flex items-center gap-3 text-left";
+                state.earScore++;
+                document.getElementById('earScore').textContent = state.earScore;
+                addStars(6);
+                playSFX('correct');
+                burstConfetti();
+                feedback.className = "rounded-2xl p-4 text-center font-bold text-base mb-4 bg-emerald-100 text-emerald-800 border-2 border-emerald-300 amharic pop-in";
+                feedback.innerHTML = `🎧 Golden Ears! <b>"${state.earCurrent.word}"</b> = <b>${state.earCurrent.amharic}</b> (+6 ⭐)`;
+            } else {
+                btnEl.className = "ear-opt game-btn bg-rose-500 text-white border-2 border-rose-600 rounded-2xl p-4 flex items-center gap-3 text-left shake-anim";
+                playSFX('wrong');
+                feedback.className = "rounded-2xl p-4 text-center font-bold text-base mb-4 bg-rose-100 text-rose-800 border-2 border-rose-300 amharic pop-in";
+                feedback.innerHTML = `👂 The word was <b>"${state.earCurrent.word}"</b> (${state.earCurrent.amharic}). Listen again!`;
+                playEarWord(true);
+            }
+
+            feedback.classList.remove('hidden');
+            document.getElementById('earNextBtn').classList.remove('hidden');
+        }
+
+        /* =====================================================================
+           9. MODE 4: MEMORY PAIR MATCH GAME
+           ===================================================================== */
+        function initMemoryGame() {
+            const pool = getFilteredWords().length >= 6 ? getFilteredWords() : VOCABULARY;
+            const chosen = shuffleArray(pool).slice(0, 6);
+
+            // Build 12 cards: 6 English + 6 Amharic
+            const deck = [];
+            chosen.forEach(item => {
+                deck.push({ uid: `${item.id}_en`, pairId: item.id, type: 'en', text: item.word, emoji: item.emoji, word: item.word, matched: false });
+                deck.push({ uid: `${item.id}_am`, pairId: item.id, type: 'am', text: item.amharic, emoji: item.emoji, word: item.word, matched: false });
+            });
+
+            state.memCards = shuffleArray(deck);
+            state.memFlipped = [];
+            state.memMatchedCount = 0;
+            state.memMoves = 0;
+            state.memLocked = false;
+
+            document.getElementById('memMoves').textContent = '0';
+            document.getElementById('memPairs').textContent = '0';
+            renderMemoryGrid();
+        }
+
+        function renderMemoryGrid() {
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = state.memCards.map((card, idx) => `
+                <div id="mem-card-${idx}" onclick="flipMemoryCard(${idx})" class="perspective h-28 sm:h-32 cursor-pointer">
+                    <div class="flip-inner">
+                        <!-- Card Front (Hidden State) -->
+                        <div class="flip-face bg-gradient-to-br from-indigo-500 to-purple-600 border-2 border-indigo-300 shadow-md flex flex-col items-center justify-center text-white">
+                            <span class="text-3xl mb-1">⭐</span>
+                            <span class="text-xs font-bold opacity-90">Tap</span>
+                        </div>
+                        <!-- Card Back (Revealed State) -->
+                        <div class="flip-face flip-back ${card.type === 'en' ? 'bg-amber-50 border-amber-400' : 'bg-emerald-50 border-emerald-400'} border-3 shadow-md flex flex-col items-center justify-center p-2 text-center">
+                            <span class="text-2xl mb-1">${card.emoji}</span>
+                            <span class="${card.type === 'am' ? 'amharic text-sm sm:text-base text-emerald-900' : 'text-sm sm:text-base text-indigo-950 capitalize'} font-bold leading-tight">
+                                ${card.text}
+                            </span>
+                            <span class="text-[10px] uppercase font-bold mt-1 ${card.type === 'en' ? 'text-amber-600' : 'text-emerald-600'}">
+                                ${card.type === 'en' ? '🇬🇧 English' : '🇪🇹 አማርኛ'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipMemoryCard(idx) {
+            if (state.memLocked) return;
+            const card = state.memCards[idx];
+            if (card.matched || state.memFlipped.includes(idx)) return;
+
+            playSFX('flip');
+            document.getElementById(`mem-card-${idx}`).classList.add('flipped');
+            state.memFlipped.push(idx);
+
+            // Speak the word in British Golden Voice whenever an English card is flipped!
+            if (card.type === 'en') {
+                speakWord(card.word, false);
+            }
+
+            if (state.memFlipped.length === 2) {
+                state.memLocked = true;
+                state.memMoves++;
+                document.getElementById('memMoves').textContent = state.memMoves;
+
+                const [i1, i2] = state.memFlipped;
+                const c1 = state.memCards[i1];
+                const c2 = state.memCards[i2];
+
+                if (c1.pairId === c2.pairId) {
+                    // Match found!
+                    c1.matched = true;
+                    c2.matched = true;
+                    state.memMatchedCount++;
+                    document.getElementById('memPairs').textContent = state.memMatchedCount;
+                    addStars(8);
+                    playSFX('correct');
+
+                    // Speak word if they matched Amharic second
+                    if (c2.type === 'am') speakWord(c1.word, false);
+
+                    state.memFlipped = [];
+                    state.memLocked = false;
+
+                    if (state.memMatchedCount === 6) {
+                        setTimeout(() => {
+                            playSFX('win');
+                            burstConfetti();
+                            showModal('🌟', 'Memory Master!', `You matched all 6 pairs in ${state.memMoves} moves! ጎበዝ! (+15 Bonus ⭐)`, () => {
+                                addStars(15);
+                                initMemoryGame();
+                            });
+                        }, 600);
+                    }
+                } else {
+                    // Not a match — flip back after a short pause
+                    setTimeout(() => {
+                        document.getElementById(`mem-card-${i1}`).classList.remove('flipped');
+                        document.getElementById(`mem-card-${i2}`).classList.remove('flipped');
+                        state.memFlipped = [];
+                        state.memLocked = false;
+                    }, 950);
+                }
+            }
+        }
+
+        /* =====================================================================
+           10. CUSTOM MODAL HELPERS & INITIALIZATION
+           ===================================================================== */
+        let modalCallback = null;
+
+        function showModal(emoji, title, message, onClose) {
+            document.getElementById('modalEmoji').textContent = emoji;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            modalCallback = onClose;
+            document.getElementById('modalOverlay').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            if (modalCallback) {
+                const fn = modalCallback;
+                modalCallback = null;
+                fn();
+            }
+        }
+
+        // Start application cleanly on window load
+        window.onload = function () {
+            try {
+                // Pre-load browser fallback voices if available
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.getVoices();
+                }
+                selectUnit('all');
+                switchMode('studio');
+            } catch (err) {
+                console.error("Initialization error:", err);
+            }
+        };
+    </script>
+</body>
+</html>
